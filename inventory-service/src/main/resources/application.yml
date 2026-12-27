@@ -43,6 +43,7 @@ management:
       application: inventory-service
 app:
   outbox:
+    enabled: true
     poll-ms: 1000
 logging:
   level:

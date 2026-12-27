@@ -1,0 +1,33 @@
+=== COMPOSE PS ===
+warehouse-sales-devops-alertmanager-1 | prom/alertmanager:v0.28.1 | Up 5 minutes
+warehouse-sales-devops-elasticsearch-1 | docker.elastic.co/elasticsearch/elasticsearch:8.18.4 | Up 5 minutes (healthy)
+warehouse-sales-devops-fluent-bit-1 | fluent/fluent-bit:4.1.0 | Up 4 minutes
+warehouse-sales-devops-grafana-1 | grafana/grafana:12.2.0 | Up 5 minutes (healthy)
+warehouse-sales-devops-inventory-service-1 | ghcr.io/ng-trng-phcc/ws-inventory-service:latest | Up 4 minutes (healthy)
+warehouse-sales-devops-kibana-1 | docker.elastic.co/kibana/kibana:8.18.4 | Up 4 minutes (healthy)
+warehouse-sales-devops-nginx-1 | nginx:1.29-alpine | Up 3 minutes (healthy)
+warehouse-sales-devops-postgres-1 | postgres:16.9-alpine | Up 5 minutes (healthy)
+warehouse-sales-devops-product-service-1 | ghcr.io/ng-trng-phcc/ws-product-service:latest | Up 4 minutes (healthy)
+warehouse-sales-devops-prometheus-1 | prom/prometheus:v3.5.0 | Up 5 minutes (healthy)
+warehouse-sales-devops-rabbitmq-1 | rabbitmq:4.1-management-alpine | Up 5 minutes (healthy)
+warehouse-sales-devops-reporting-service-1 | ghcr.io/ng-trng-phcc/ws-reporting-service:latest | Up 3 minutes (healthy)
+warehouse-sales-devops-sales-order-service-1 | ghcr.io/ng-trng-phcc/ws-sales-order-service:latest | Up 4 minutes (healthy)
+warehouse-sales-devops-supplier-service-1 | ghcr.io/ng-trng-phcc/ws-supplier-service:latest | Up About a minute (healthy)
+warehouse-sales-devops-warehouse-service-1 | ghcr.io/ng-trng-phcc/ws-warehouse-service:latest | Up 4 minutes (healthy)
+=== NON-ROOT APP USER ===
+app
+=== IMAGE TAG ===
+
+=== GRAFANA DASHBOARDS ===
+inventory-service — Service Metrics
+product-service — Service Metrics
+reporting-service — Service Metrics
+sales-order-service — Service Metrics
+supplier-service — Service Metrics
+Warehouse & Sales — Overview
+warehouse-service — Service Metrics
+=== KIBANA DATA VIEW & CORRELATED QUERY ===
+matched_logs= 6
+2026-12-27T11:55:57.130730942Z sales-order-service INFO smoke-5cc6be486e07 Created sales order SO-SMOKE-512DD4 (1 lines, total 2850.0)
+2026-12-27T11:55:57.237624979Z sales-order-service INFO smoke-5cc6be486e07 Confirmed sales order SO-SMOKE-512DD4
+2026-12-27T11:55:56.988203685Z inventory-service INFO smoke-5cc6be486e07 Confirmed goods receipt GR-SMOKE-5D2497 -> stock increased

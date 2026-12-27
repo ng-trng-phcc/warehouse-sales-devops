@@ -1,0 +1,58 @@
+Outage simulation: stopped supplier-service
+{
+    "status": "success",
+    "data": {
+        "alerts": [
+            {
+                "labels": {
+                    "alertname": "ServiceDown",
+                    "application": "supplier-service",
+                    "instance": "supplier-service:8082",
+                    "job": "supplier-service",
+                    "service": "supplier-service",
+                    "severity": "critical"
+                },
+                "annotations": {
+                    "description": "Prometheus cannot scrape supplier-service (supplier-service:8082) for 30s. Check container health and JSON logs in Kibana.",
+                    "summary": "supplier-service is down"
+                },
+                "state": "firing",
+                "activeAt": "2026-12-27T11:56:59.746729147Z",
+                "value": "0e+00"
+            }
+        ]
+    }
+}
+Alertmanager:
+[
+    {
+        "annotations": {
+            "description": "Prometheus cannot scrape supplier-service (supplier-service:8082) for 30s. Check container health and JSON logs in Kibana.",
+            "summary": "supplier-service is down"
+        },
+        "endsAt": "2026-12-27T12:01:29.746Z",
+        "fingerprint": "4d7babc17e5fbb6e",
+        "receivers": [
+            {
+                "name": "demo-sink"
+            }
+        ],
+        "startsAt": "2026-12-27T11:57:29.746Z",
+        "status": {
+            "inhibitedBy": [],
+            "mutedBy": [],
+            "silencedBy": [],
+            "state": "active"
+        },
+        "updatedAt": "2026-12-27T11:57:29.774Z",
+        "generatorURL": "http://b3b485fe843c:9090/graph?g0.expr=up%7Bjob%3D~%22product-service%7Csupplier-service%7Cwarehouse-service%7Cinventory-service%7Csales-order-service%7Creporting-service%22%7D+%3D%3D+0&g0.tab=1",
+        "labels": {
+            "alertname": "ServiceDown",
+            "application": "supplier-service",
+            "instance": "supplier-service:8082",
+            "job": "supplier-service",
+            "service": "supplier-service",
+            "severity": "critical"
+        }
+Gateway response while down:
+HTTP=502

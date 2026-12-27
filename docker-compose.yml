@@ -1,0 +1,334 @@
+name: warehouse-sales-devops
+
+x-service-common: &service-common
+  restart: unless-stopped
+  networks: [backend, observability]
+  env_file: [.env]
+  depends_on:
+    postgres:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD-SHELL", "wget -qO- http://localhost:$$SERVER_PORT/actuator/health >/dev/null || exit 1"]
+    interval: 10s
+    timeout: 5s
+    retries: 12
+    start_period: 40s
+  deploy:
+    resources:
+      limits:
+        memory: 384M
+      reservations:
+        memory: 128M
+
+services:
+  postgres:
+    image: postgres:16.9-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+      PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
+      SUPPLIER_DB_PASSWORD: ${SUPPLIER_DB_PASSWORD}
+      WAREHOUSE_DB_PASSWORD: ${WAREHOUSE_DB_PASSWORD}
+      INVENTORY_DB_PASSWORD: ${INVENTORY_DB_PASSWORD}
+      SALES_DB_PASSWORD: ${SALES_DB_PASSWORD}
+      REPORTING_DB_PASSWORD: ${REPORTING_DB_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits: {memory: 512M}
+
+  rabbitmq:
+    image: rabbitmq:4.1-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbit_data:/var/lib/rabbitmq
+    networks: [backend, observability]
+    ports:
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    deploy:
+      resources:
+        limits: {memory: 384M}
+
+  product-service:
+    <<: *service-common
+    image: ghcr.io/ng-trng-phcc/ws-product-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args: {SERVICE: product-service}
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/product_db
+      DB_USER: product_user
+      DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      SERVER_PORT: 8081
+
+  supplier-service:
+    <<: *service-common
+    image: ghcr.io/ng-trng-phcc/ws-supplier-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args: {SERVICE: supplier-service}
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/supplier_db
+      DB_USER: supplier_user
+      DB_PASSWORD: ${SUPPLIER_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      SERVER_PORT: 8082
+
+  warehouse-service:
+    <<: *service-common
+    image: ghcr.io/ng-trng-phcc/ws-warehouse-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args: {SERVICE: warehouse-service}
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/warehouse_db
+      DB_USER: warehouse_user
+      DB_PASSWORD: ${WAREHOUSE_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      SERVER_PORT: 8083
+
+  inventory-service:
+    <<: *service-common
+    image: ghcr.io/ng-trng-phcc/ws-inventory-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args: {SERVICE: inventory-service}
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/inventory_db
+      DB_USER: inventory_user
+      DB_PASSWORD: ${INVENTORY_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      SERVER_PORT: 8084
+      APP_WAREHOUSE_URL: http://warehouse-service:8083
+
+  sales-order-service:
+    <<: *service-common
+    image: ghcr.io/ng-trng-phcc/ws-sales-order-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args: {SERVICE: sales-order-service}
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/sales_db
+      DB_USER: sales_user
+      DB_PASSWORD: ${SALES_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      SERVER_PORT: 8085
+      APP_PRODUCT_URL: http://product-service:8081
+      APP_WAREHOUSE_URL: http://warehouse-service:8083
+      APP_INVENTORY_URL: http://inventory-service:8084
+
+  reporting-service:
+    <<: *service-common
+    image: ghcr.io/ng-trng-phcc/ws-reporting-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args: {SERVICE: reporting-service}
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/reporting_db
+      DB_USER: reporting_user
+      DB_PASSWORD: ${REPORTING_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      SERVER_PORT: 8086
+      APP_INVENTORY_URL: http://inventory-service:8084
+      APP_RABBITMQ_MANAGEMENT_URL: http://rabbitmq:15672
+
+  nginx:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    ports:
+      - "127.0.0.1:18080:80"
+    depends_on:
+      product-service: {condition: service_healthy}
+      supplier-service: {condition: service_healthy}
+      warehouse-service: {condition: service_healthy}
+      inventory-service: {condition: service_healthy}
+      sales-order-service: {condition: service_healthy}
+      reporting-service: {condition: service_healthy}
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits: {memory: 128M}
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d"]
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prom_data:/prometheus
+    networks: [backend, observability]
+    ports:
+      - "127.0.0.1:19090:9090"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9090/-/healthy >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits: {memory: 384M}
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    restart: unless-stopped
+    volumes:
+      - ./infra/prometheus/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alert_data:/alertmanager
+    networks: [observability]
+    ports:
+      - "127.0.0.1:19093:9093"
+    deploy:
+      resources:
+        limits: {memory: 128M}
+
+  grafana:
+    image: grafana/grafana:12.2.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+    networks: [observability]
+    ports:
+      - "127.0.0.1:13000:3000"
+    depends_on: [prometheus, elasticsearch]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits: {memory: 256M}
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.18.4
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+      bootstrap.memory_lock: "false"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    networks: [observability]
+    ports:
+      - "127.0.0.1:19200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+    deploy:
+      resources:
+        limits: {memory: 1G}
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.18.4
+    restart: unless-stopped
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    networks: [observability]
+    ports:
+      - "127.0.0.1:15601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:5601/api/status >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 45s
+    deploy:
+      resources:
+        limits: {memory: 700M}
+
+  fluent-bit:
+    image: fluent/fluent-bit:4.1.0
+    restart: unless-stopped
+    command: ["-c", "/fluent-bit/etc/fluent-bit.conf"]
+    volumes:
+      - ./infra/fluent-bit/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
+      - ./infra/fluent-bit/parsers.conf:/fluent-bit/etc/parsers.conf:ro
+      - ${DOCKER_LOG_DIR:-/var/lib/docker/containers}:/var/log/containers:ro
+    networks: [observability]
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: {memory: 128M}
+
+networks:
+  backend:
+    name: ws_backend
+  observability:
+    name: ws_observability
+
+volumes:
+  pg_data:
+    name: ws_pg_data
+  rabbit_data:
+    name: ws_rabbit_data
+  prom_data:
+    name: ws_prom_data
+  alert_data:
+    name: ws_alert_data
+  grafana_data:
+    name: ws_grafana_data
+  es_data:
+    name: ws_es_data

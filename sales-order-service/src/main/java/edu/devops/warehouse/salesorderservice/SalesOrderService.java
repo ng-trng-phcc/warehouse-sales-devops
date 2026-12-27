@@ -69,7 +69,7 @@ public class SalesOrderService {
                 throw new IllegalArgumentException("Each line needs productId, locationId and positive quantity");
             }
             external.get(productUrl + "/api/products/" + l.productId(), Map.class);
-            external.get(warehouseUrl + "/api/warehouses/locations/" + l.locationId(), Map.class);
+            external.get(warehouseUrl + "/api/locations/" + l.locationId(), Map.class);
             Map<String, Object> avail = external.get(inventoryUrl + "/api/inventory/availability?productId="
                     + l.productId() + "&locationId=" + l.locationId(), Map.class);
             int available = ((Number) avail.get("availableUnits")).intValue();

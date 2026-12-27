@@ -1,0 +1,28 @@
+Smoke test correlationId=smoke-5cc6be486e07 gateway=http://127.0.0.1:18080
+{
+  "correlationId": "smoke-5cc6be486e07",
+  "receiptId": "364fde34-8b6a-4818-a788-b90882061b92",
+  "orderId": "8a1c2af9-6b5a-4a51-8050-eee192179f36",
+  "stockBeforeOrder": 10,
+  "stockAfterOrder": 7,
+  "inventoryOutbox": {
+    "pending": 0,
+    "failed": 0,
+    "published": 2
+  },
+  "salesOutbox": {
+    "pending": 0,
+    "failed": 0,
+    "published": 1
+  },
+  "reportingConsumer": {
+    "dlqPending": 0,
+    "processedEvents": 2
+  },
+  "reconciliation": {
+    "consistent": true,
+    "checkedKeys": 1,
+    "mismatches": []
+  },
+  "result": "PASS"
+}

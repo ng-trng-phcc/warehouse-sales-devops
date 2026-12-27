@@ -1,0 +1,12 @@
+route:
+  group_by: ['alertname', 'service']
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 5m
+  receiver: demo-sink
+
+receivers:
+  - name: demo-sink
+    webhook_configs:
+      - url: 'http://reporting-service:8086/api/reports/alerts'
+        send_resolved: true

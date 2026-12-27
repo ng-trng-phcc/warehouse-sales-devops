@@ -1,0 +1,10 @@
+Phase 2 verification (all executed on rootless Docker / pasta network):
+- 15 containers up; 6 Spring Boot services healthy with non-root user `app`
+- 6 isolated PostgreSQL databases/service roles; cross-DB CONNECT denied (isolation.txt)
+- E2E flow verified: e2e-flow.json (receipt -> stock +10 -> order -> stock -3 -> outbox drained -> reporting consistent, DLQ 0)
+- Prometheus: 8/8 targets up, real http_server_requests_seconds_count, process_cpu_usage, jvm_memory_used_bytes
+- Grafana: 7 provisioned dashboards (overview + 6 per-service), screenshot grafana.png
+- Alerts: ServiceDown fired on supplier-service outage, resolved on restore (alert-outage.txt)
+- Fluent Bit -> Elasticsearch ws-logs-* with timestamp/service/level/correlationId; Kibana data view created, correlated query returned 6 logs (phase2-stack.txt), screenshot kibana.png
+- UI: all 7 screens verified in browser against real APIs (ui-reports.png)
+- Rootless host caveat: cgroup memory/CPU limits declared in compose but not enforced by kernel (documented in README)

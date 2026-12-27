@@ -101,8 +101,12 @@ public class CommonMessagingConfig {
     @Bean
     public MethodInterceptor correlationConsumerAdvice() {
         return invocation -> {
-            var message = (org.springframework.amqp.core.Message) invocation.getArguments()[0];
-            Object header = message.getMessageProperties().getHeaders().get(CorrelationFilter.MDC_KEY);
+            org.springframework.amqp.core.Message message = null;
+            for (Object arg : invocation.getArguments()) {
+                if (arg instanceof org.springframework.amqp.core.Message m) { message = m; break; }
+            }
+            Object header = message == null ? null
+                    : message.getMessageProperties().getHeaders().get(CorrelationFilter.MDC_KEY);
             String correlationId = header != null ? header.toString() : UUID.randomUUID().toString();
             MDC.put(CorrelationFilter.MDC_KEY, correlationId);
             try {

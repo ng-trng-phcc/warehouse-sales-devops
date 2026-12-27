@@ -8,8 +8,10 @@ function useLoad(path, deps = []) {
   const [loading, setLoading] = useState(false);
   const reload = useCallback(async () => {
     setLoading(true);
-    try { setData(await get(path)); }
-    finally { setLoading(false); }
+    try {
+      const result = await get(path);
+      setData(Array.isArray(result) ? result : []);
+    } finally { setLoading(false); }
   }, [path, ...deps]);
   useEffect(() => { reload().catch(() => {}); }, [reload]);
   return { data, loading, reload };

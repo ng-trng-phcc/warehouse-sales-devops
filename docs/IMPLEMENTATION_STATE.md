@@ -1,6 +1,6 @@
 # Implementation state
 
-Current phase: **Phase 0 complete → Phase 1 in progress**
+Current phase: **Phase 2 complete → Phase 3 in progress**
 
 ## Phase 0 checkpoint
 - Host: openSUSE Tumbleweed, 12 CPU, 15 GiB RAM, 320 GiB free disk, Java 21.0.13, Docker 29.9.2 + Compose 5.8.0 (rootless daemon running on `unix:///run/user/1000/docker.sock`), Git, `gh` authenticated as `ng-trng-phcc` (`gist, read:org, repo`), Node/npm.
@@ -10,7 +10,15 @@ Current phase: **Phase 0 complete → Phase 1 in progress**
 - External dependency: personal `gh` token lacks `write:packages`; GHCR publication will use GitHub Actions `GITHUB_TOKEN` (`packages: write`), images public so local/rootless Docker can pull them.
 - Version pins & contracts recorded in `IMPLEMENTATION_PLAN.md`, `API_CONTRACTS.md`, `EVENT_CONTRACTS.md`.
 
-## Phase 1 ... pending
-## Phase 2 ... pending
+'
+## Phase 1 checkpoint (VERIFIED)
+- 6 Spring Boot services + common library + React admin UI + Flyway migrations + JUnit5/Mockito/Testcontainers suite (`./gradlew test` all green).
+- Evidence: `docs/evidence/phase1-tests.txt`, `docs/evidence/e2e-flow.json`.
+
+## Phase 2 checkpoint (VERIFIED)
+- Rootless Docker switched to RootlessKit `pasta` network for working container outbound DNS/network.
+- Multi-stage non-root service Dockerfiles, frontend Dockerfile, Compose stack (15 containers), Actuator/Prometheus/Grafana (7 dashboards)/Alertmanager, Fluent Bit/Elasticsearch/Kibana, Nginx gateway on 127.0.0.1:18080.
+- Evidence: `docs/evidence/phase2-stack.txt`, `phase2-verification.txt`, `e2e-flow.json`, `isolation.txt`, `alert-outage.txt`, `grafana.png`, `kibana.png`, `ui-reports.png`.
+
 ## Phase 3 ... pending
 ## Phase 4 ... pending

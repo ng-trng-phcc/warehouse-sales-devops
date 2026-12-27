@@ -52,7 +52,7 @@ public class InventoryService {
     }
 
     private Map<String, Object> capacity(long locationId) {
-        return external.get(warehouseUrl + "/api/warehouses/locations/" + locationId + "/capacity", Map.class);
+        return external.get(warehouseUrl + "/api/locations/" + locationId + "/capacity", Map.class);
     }
 
     private void lockLocation(long locationId) {
