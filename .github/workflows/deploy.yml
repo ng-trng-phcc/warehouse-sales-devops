@@ -15,6 +15,9 @@ jobs:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main'
     runs-on: [self-hosted, linux, warehouse-sales-deploy]
     steps:
+      - name: Mask local host paths in logs
+        shell: bash
+        run: echo "::add-mask::$HOME"
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
