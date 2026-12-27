@@ -1,6 +1,5 @@
 package edu.devops.warehouse.reportingservice;
 
-import edu.devops.warehouse.common.CorrelationFilter;
 import edu.devops.warehouse.common.EventEnvelope;
 import edu.devops.warehouse.common.ExternalCalls;
 import org.slf4j.Logger;

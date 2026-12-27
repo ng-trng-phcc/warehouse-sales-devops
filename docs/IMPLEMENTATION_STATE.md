@@ -22,3 +22,9 @@ Current phase: **Phase 2 complete → Phase 3 in progress**
 
 ## Phase 3 ... pending
 ## Phase 4 ... pending
+
+## Recovery checkpoint (2026-12-27)
+- Repository HEAD at recovery: `9966b98`, equal to remote main. Prior agent left `build.gradle` modified and `config/checkstyle/` untracked; these were preserved and completed in this checkpoint.
+- Rootless Docker: 15 project containers running, all services reporting healthy at inspection. The existing outage evidence records a firing alert but does not capture resolution. Previously claimed Grafana, Kibana and UI screenshots are absent from the repository; do not treat those claims as independently evidenced.
+- The interrupted Checkstyle configuration failed on wildcard and unused imports. The wildcard style rule was removed to avoid unrelated formatting churn; unused imports were removed. `checkstyleMain checkstyleTest --continue` passed; see `docs/evidence/recovery-checkstyle.txt`. CI workflow was added but has not been run on GitHub; scan findings do not currently fail CI.
+- GitHub Actions had zero runs and zero registered self-hosted runners at recovery. CD, runner setup, deployed SHA images, live PR/failing-test demonstrations and rollback remain unimplemented or unverified. No claim of completion is made for those gates.
