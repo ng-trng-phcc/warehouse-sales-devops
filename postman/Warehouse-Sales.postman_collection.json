@@ -29,8 +29,19 @@
             "value": "postman-{{$guid}}"
           }
         ],
-        "url": "{{baseUrl}}/products/products"
-      }
+        "url": "{{baseUrl}}/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Successful response', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Suppliers",
@@ -42,8 +53,19 @@
             "value": "postman-{{$guid}}"
           }
         ],
-        "url": "{{baseUrl}}/suppliers/suppliers"
-      }
+        "url": "{{baseUrl}}/suppliers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Successful response', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Locations",
@@ -55,8 +77,19 @@
             "value": "postman-{{$guid}}"
           }
         ],
-        "url": "{{baseUrl}}/warehouses/locations"
-      }
+        "url": "{{baseUrl}}/locations"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Successful response', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Balances",
@@ -69,7 +102,18 @@
           }
         ],
         "url": "{{baseUrl}}/inventory/balances"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Successful response', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Create receipt",
@@ -97,6 +141,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "pm.test('Successful response', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
               "pm.test('Created', () => pm.response.to.have.status(201)); pm.collectionVariables.set('receiptId', pm.response.json().id);"
             ]
           }
@@ -114,7 +159,18 @@
           }
         ],
         "url": "{{baseUrl}}/inventory/receipts/{{receiptId}}/confirm"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Successful response', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Create order",
@@ -142,6 +198,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "pm.test('Successful response', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
               "pm.test('Created', () => pm.response.to.have.status(201)); pm.collectionVariables.set('orderId', pm.response.json().id);"
             ]
           }
@@ -159,7 +216,18 @@
           }
         ],
         "url": "{{baseUrl}}/orders/{{orderId}}/confirm"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Successful response', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Report sales",
@@ -172,7 +240,18 @@
           }
         ],
         "url": "{{baseUrl}}/reports/sales"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Successful response', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Report reconciliation",
@@ -185,7 +264,18 @@
           }
         ],
         "url": "{{baseUrl}}/reports/reconciliation"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Successful response', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
