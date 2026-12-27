@@ -34,7 +34,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
     strategy:
       fail-fast: false
       matrix:
@@ -65,14 +64,42 @@ jobs:
           name: trivy-${{ matrix.image }}
           path: trivy-${{ matrix.image }}.txt
           if-no-files-found: warn
-      - name: Publish immutable image
+      - name: Save scanned image
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          COMPONENT: ${{ matrix.image }}
+          SHA: ${{ github.sha }}
+        run: docker save "local/ws-$COMPONENT:$SHA" | gzip > scanned-image.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: scanned-image-${{ matrix.image }}
+          path: scanned-image.tar.gz
+          retention-days: 1
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [product-service, supplier-service, warehouse-service, inventory-service, sales-order-service, reporting-service, frontend]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: scanned-image-${{ matrix.image }}
+      - name: Publish the scanned image
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMPONENT: ${{ matrix.image }}
           SHA: ${{ github.sha }}
           OWNER: ${{ github.repository_owner }}
         run: |
+          set -euo pipefail
+          docker load -i scanned-image.tar.gz
           echo "$GH_TOKEN" | docker login ghcr.io -u "$OWNER" --password-stdin
           docker tag "local/ws-$COMPONENT:$SHA" "ghcr.io/${OWNER,,}/ws-$COMPONENT:$SHA"
           docker push "ghcr.io/${OWNER,,}/ws-$COMPONENT:$SHA"
