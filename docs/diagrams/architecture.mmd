@@ -1,0 +1,36 @@
+flowchart TB
+    Browser --> Nginx["Nginx Gateway :18080"]
+    Nginx --> UI["React + Vite"]
+    Nginx --> PS["product-service"]
+    Nginx --> SS["supplier-service"]
+    Nginx --> WS["warehouse-service"]
+    Nginx --> IS["inventory-service"]
+    Nginx --> OS["sales-order-service"]
+    Nginx --> RS["reporting-service"]
+    OS -. REST .-> PS
+    OS -. REST .-> WS
+    OS -. REST .-> IS
+    IS -. REST .-> WS
+    DB[("PostgreSQL 16<br/>product_db | supplier_db | warehouse_db<br/>inventory_db | sales_db | reporting_db")]
+    PS --> DB
+    SS --> DB
+    WS --> DB
+    IS --> DB
+    OS --> DB
+    RS --> DB
+    IS -- outbox --> RMQ[("RabbitMQ 4")]
+    OS -- outbox --> RMQ
+    RMQ --> RS
+    PS -. Actuator .-> Prom["Prometheus + Alertmanager"]
+    SS -.-> Prom
+    WS -.-> Prom
+    IS -.-> Prom
+    OS -.-> Prom
+    RS -.-> Prom
+    Prom --> Graf["Grafana"]
+    PS -. JSON logs .-> FB["Fluent Bit"]
+    IS -.-> FB
+    OS -.-> FB
+    RS -.-> FB
+    FB --> ES[("Elasticsearch")]
+    ES --> Kib["Kibana"]

@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: sales-order-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/sales_db}
+    username: ${DB_USER:sales_user}
+    password: ${DB_PASSWORD:sales_pass}
+    hikari:
+      maximum-pool-size: 8
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: 5672
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 500ms
+          multiplier: 2
+          max-interval: 3s
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+server:
+  port: ${SERVER_PORT:8085}
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: sales-order-service
+app:
+  outbox:
+    poll-ms: 1000
+logging:
+  level:
+    root: INFO
+    edu.devops.warehouse: INFO

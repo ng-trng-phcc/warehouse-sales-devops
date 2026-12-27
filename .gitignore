@@ -1,0 +1,8 @@
+.gradle/
+**/build/
+**/node_modules/
+frontend/dist/
+.env
+*.log
+.runner/
+docs/evidence/*.tmp

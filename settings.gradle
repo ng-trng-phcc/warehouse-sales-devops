@@ -1,0 +1,8 @@
+rootProject.name = 'warehouse-sales-devops'
+include 'common'
+include 'product-service'
+include 'supplier-service'
+include 'warehouse-service'
+include 'inventory-service'
+include 'sales-order-service'
+include 'reporting-service'

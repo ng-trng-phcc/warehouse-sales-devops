@@ -1,0 +1,46 @@
+plugins {
+    id 'org.springframework.boot' version '3.5.7' apply false
+    id 'io.spring.dependency-management' version '1.1.7' apply false
+}
+
+allprojects {
+    group = 'edu.devops.warehouse'
+    version = System.getenv('APP_VERSION') ?: '1.0.0'
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'jacoco'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        systemProperty 'api.version', System.getenv('DOCKER_API_VERSION') ?: '1.44'
+        testLogging {
+            events 'passed', 'failed', 'skipped'
+            exceptionFormat 'short'
+        }
+        reports {
+            junitXml.required = true
+            html.required = true
+        }
+        finalizedBy tasks.jacocoTestReport
+    }
+
+    tasks.named('jacocoTestReport') {
+        dependsOn tasks.named('test')
+        reports {
+            xml.required = true
+            html.required = true
+        }
+    }
+}

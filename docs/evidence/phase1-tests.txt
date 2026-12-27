@@ -1,0 +1,9 @@
+Phase 1 test execution: ./gradlew test (Java 21, Gradle 9.5.1, Testcontainers PostgreSQL 16.9-alpine)
+All unit and integration tests passed across common + 6 services, including:
+- concurrentSalesDeductionsNeverOversellOrDoubleDeduct
+- receiptConfirmationIncreasesInventoryOnceAndIsIdempotent
+- negativeStockAndCapacityAreRejected
+- confirmedTransactionsAreImmutableAndReversalCreatesNewTransaction
+- duplicateOrderDeductionWithSameOrderIdIsIdempotent
+- duplicateEventsAreProcessedOnceAndReconciliationConsistent
+- sales order confirm / insufficient stock failure

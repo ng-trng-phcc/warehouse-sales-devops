@@ -1,0 +1,36 @@
+sequenceDiagram
+    actor Operator
+    participant UI as Admin UI / Nginx
+    participant Sales as sales-order-service
+    participant Inv as inventory-service
+    participant Wh as warehouse-service
+    participant Sup as supplier-service
+    participant Prod as product-service
+    participant MQ as RabbitMQ
+    participant Rep as reporting-service
+
+    Operator->>UI: Create goods receipt (supplier, location, lines)
+    UI->>Sup: GET /suppliers/{id}
+    UI->>Prod: GET /products
+    UI->>Inv: POST /receipts (DRAFT)
+    Operator->>UI: Confirm receipt
+    UI->>Inv: POST /receipts/{id}/confirm
+    Inv->>Wh: GET /locations/{id}/capacity
+    Inv->>Inv: Lock stock rows, check capacity, increase stock, write RECEIPT tx + outbox (ACID)
+    Inv->>MQ: outbox relay publishes inventory.received.v1
+    MQ->>Rep: reporting.events (idempotent consumer)
+    Rep->>Rep: Update movements + daily summary
+
+    Operator->>UI: Create & confirm sales order
+    UI->>Sales: POST /orders
+    Sales->>Prod: GET /products/{id}
+    Sales->>Wh: GET /locations/{id}
+    Sales->>Inv: GET /availability
+    Sales->>Sales: Save DRAFT
+    UI->>Sales: POST /orders/{id}/confirm
+    Sales->>Inv: POST /sales-deductions (idempotencyKey=order-confirm:{id}, bounded retry)
+    Inv->>Inv: Lock stock rows, check >=0, deduct, write ISSUE/DEDUCT tx + outbox (ACID)
+    Inv->>MQ: inventory.deducted.v1
+    Sales->>Sales: CONFIRMED + sales.order.confirmed.v1 outbox
+    Sales->>MQ: sales.order.confirmed.v1
+    MQ->>Rep: idempotent projections
