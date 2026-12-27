@@ -37,3 +37,9 @@ Current phase: **Phase 2 complete → Phase 3 in progress**
 ## Deployment checkpoint
 - Main SHA `45a02c4c02367813e7b836f8987035e30a324872` was published and automatically deployed; see `docs/evidence/recovery-verification.md`. The original reporting DLQ event was replayed and the queue subsequently reported zero. Manual rollback from an intentionally unhealthy inventory configuration succeeded, followed by a passing business smoke.
 - The automatic rollback trap remains to be tested with controlled fault PR #3, then the fault must be reverted and the final main release deployed. Trivy reported HIGH/CRITICAL findings; scans are report-only and these findings remain open.
+
+## Controlled rollback demonstration in progress
+- Fault PR #3 was deliberately merged as main SHA `bd3ac016fb7d465182154902861b97a9a6822548` to make only the inventory health check fail. Main CI run `52112204217` is in progress. Do not treat this main revision as healthy.
+- Revert PR #4 restores the original health check and is awaiting its CI. Do not merge it until the fault deployment has actually attempted and the automatic rollback result is captured; then merge promptly and verify the restored main deployment.
+- The previous verified deployment is SHA `45a02c4c02367813e7b836f8987035e30a324872`. The deploy script should automatically restore it on failure. If it does not, restore it from the `.deploy/current` release and verify health and smoke immediately.
+- Correlation-ID header propagation fix and its passing focused unit tests are committed locally on `recovery/documentation`; they have not yet been deployed or validated end to end.
