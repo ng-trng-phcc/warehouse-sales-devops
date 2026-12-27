@@ -31,11 +31,12 @@ Every response includes `X-Correlation-Id`; requests may supply it. Errors retur
 - `GET /outbox/status` → `{pending,failed,published}` (reliability evidence)
 
 ## Sales-order service (`/api/orders`)
-- `GET /orders`, `GET /orders/{id}`
-- `POST /orders` `{orderNumber,customerReference,lines:[{productId,locationId,quantity,unitPrice}],idempotencyKey}` → 201 DRAFT (validates product, location and availability)
-- `POST /orders/{id}/confirm` → CONFIRMED (direct stock deduction; idempotent; 409 insufficient stock)
-- `POST /orders/{id}/cancel` → CANCELLED (DRAFT/FAILED only)
+- `GET /`, `GET /{id}`
+- `POST /` `{orderNumber,customerReference,lines:[{productId,locationId,quantity,unitPrice}],idempotencyKey}` → 201 DRAFT (validates product, location and availability)
+- `POST /{id}/confirm` → CONFIRMED (direct stock deduction; idempotent; 409 insufficient stock)
+- `POST /{id}/cancel` → CANCELLED (DRAFT/FAILED only)
 - `GET /reconciliation/pending` → orders awaiting resolution
+- `GET /outbox/status` → `{pending,failed,published}` (reliability evidence)
 
 ## Reporting service (`/api/reports`)
 - `GET /movements` → inventory movement events consumed

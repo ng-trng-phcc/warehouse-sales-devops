@@ -1,58 +1,69 @@
-Outage simulation: stopped supplier-service
-{
-    "status": "success",
-    "data": {
-        "alerts": [
-            {
-                "labels": {
-                    "alertname": "ServiceDown",
-                    "application": "supplier-service",
-                    "instance": "supplier-service:8082",
-                    "job": "supplier-service",
-                    "service": "supplier-service",
-                    "severity": "critical"
-                },
-                "annotations": {
-                    "description": "Prometheus cannot scrape supplier-service (supplier-service:8082) for 30s. Check container health and JSON logs in Kibana.",
-                    "summary": "supplier-service is down"
-                },
-                "state": "firing",
-                "activeAt": "2026-12-27T11:56:59.746729147Z",
-                "value": "0e+00"
-            }
-        ]
-    }
-}
-Alertmanager:
+=== Outage simulation & recovery evidence (2026-12-27T14:32:13.862261+00:00) ===
+Target container: warehouse-sales-devops-supplier-service-1
+Pre-outage gateway /api/suppliers HTTP=200
+Pre-outage Prometheus alerts: []
+
+[2026-12-27T14:32:13.948279+00:00] Stopping warehouse-sales-devops-supplier-service-1...
+Gateway /api/suppliers while stopped: HTTP=502
+Waiting for Prometheus ServiceDown alert to fire...
+[2026-12-27T14:32:51.455773+00:00] Prometheus firing alert:
 [
-    {
-        "annotations": {
-            "description": "Prometheus cannot scrape supplier-service (supplier-service:8082) for 30s. Check container health and JSON logs in Kibana.",
-            "summary": "supplier-service is down"
-        },
-        "endsAt": "2026-12-27T12:01:29.746Z",
-        "fingerprint": "4d7babc17e5fbb6e",
-        "receivers": [
-            {
-                "name": "demo-sink"
-            }
-        ],
-        "startsAt": "2026-12-27T11:57:29.746Z",
-        "status": {
-            "inhibitedBy": [],
-            "mutedBy": [],
-            "silencedBy": [],
-            "state": "active"
-        },
-        "updatedAt": "2026-12-27T11:57:29.774Z",
-        "generatorURL": "http://b3b485fe843c:9090/graph?g0.expr=up%7Bjob%3D~%22product-service%7Csupplier-service%7Cwarehouse-service%7Cinventory-service%7Csales-order-service%7Creporting-service%22%7D+%3D%3D+0&g0.tab=1",
-        "labels": {
-            "alertname": "ServiceDown",
-            "application": "supplier-service",
-            "instance": "supplier-service:8082",
-            "job": "supplier-service",
-            "service": "supplier-service",
-            "severity": "critical"
-        }
-Gateway response while down:
-HTTP=502
+  {
+    "labels": {
+      "alertname": "ServiceDown",
+      "application": "supplier-service",
+      "instance": "supplier-service:8082",
+      "job": "supplier-service",
+      "service": "supplier-service",
+      "severity": "critical"
+    },
+    "annotations": {
+      "description": "Prometheus cannot scrape supplier-service (supplier-service:8082) for 30s. Check container health and JSON logs in Kibana.",
+      "summary": "supplier-service is down"
+    },
+    "state": "firing",
+    "activeAt": "2026-12-27T14:32:19.746729147Z",
+    "value": "0e+00"
+  }
+]
+[2026-12-27T14:32:51.496805+00:00] Alertmanager active alert:
+[
+  {
+    "annotations": {
+      "description": "Prometheus cannot scrape supplier-service (supplier-service:8082) for 30s. Check container health and JSON logs in Kibana.",
+      "summary": "supplier-service is down"
+    },
+    "endsAt": "2026-12-27T14:36:49.746Z",
+    "fingerprint": "4d7babc17e5fbb6e",
+    "receivers": [
+      {
+        "name": "demo-sink"
+      }
+    ],
+    "startsAt": "2026-12-27T14:32:49.746Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-12-27T14:32:49.815Z",
+    "generatorURL": "http://b3b485fe843c:9090/graph?g0.expr=up%7Bjob%3D~%22product-service%7Csupplier-service%7Cwarehouse-service%7Cinventory-service%7Csales-order-service%7Creporting-service%22%7D+%3D%3D+0&g0.tab=1",
+    "labels": {
+      "alertname": "ServiceDown",
+      "application": "supplier-service",
+      "instance": "supplier-service:8082",
+      "job": "supplier-service",
+      "service": "supplier-service",
+      "severity": "critical"
+    }
+  }
+]
+
+[2026-12-27T14:32:51.496899+00:00] Recovering warehouse-sales-devops-supplier-service-1...
+Waiting for container healthcheck=healthy...
+[2026-12-27T14:32:57.821117+00:00] Post-recovery gateway /api/suppliers HTTP=200
+Waiting for Prometheus ServiceDown alert to resolve...
+[2026-12-27T14:33:12.846290+00:00] Prometheus alerts after recovery: []
+[2026-12-27T14:33:12.884092+00:00] Alertmanager active alerts after recovery: []
+RESULT: PASS (outage detected -> firing -> diagnosed -> recovered -> resolved)

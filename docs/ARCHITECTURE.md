@@ -30,5 +30,5 @@ Correlation ID (`X-Correlation-Id`) is propagated through HTTP headers and Rabbi
 - Capacity: warehouse-service owns `capacity_units` per location; inventory-service owns balances and checks `SUM(quantity_on_hand) + incoming <= capacity_units` during receipt/adjustment confirmation while holding locks.
 
 ## Diagrams
-- Architecture: `docs/diagrams/architecture.mmd` (also rendered in `docs/architecture.html`)
+- Architecture: `docs/diagrams/architecture.mmd`
 - Business flow: `docs/diagrams/business-flow.mmd`

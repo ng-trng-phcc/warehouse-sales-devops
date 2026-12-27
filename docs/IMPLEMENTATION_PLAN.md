@@ -7,4 +7,4 @@
 - Phase 4: Full scenario verification, reports, evidence, README and runbook.
 
 ## Version pins
-Java 21, Gradle Wrapper 9.5.1 (cached locally), Spring Boot 3.5.7, PostgreSQL 16.9-alpine, RabbitMQ 4.1-alpine, Nginx 1.29-alpine, Node 22 / Vite 7, Prometheus 3.5.0, Alertmanager 0.28.1, Grafana 12.2.0, Fluent Bit 4.1.0, Elasticsearch & Kibana 8.18.4, Trivy action 0.33.0.
+Java 21, Gradle Wrapper 9.5.1 (cached locally), Spring Boot 3.5.7, PostgreSQL 16.9-alpine, RabbitMQ 4.1-alpine, Nginx 1.29-alpine, Node 22 / Vite 7, Prometheus 3.5.0, Alertmanager 0.28.1, Grafana 12.2.0, Fluent Bit 4.1.0, Elasticsearch & Kibana 8.18.4, Trivy action 0.36.0.
