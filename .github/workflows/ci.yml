@@ -35,44 +35,50 @@ jobs:
     permissions:
       contents: read
       packages: write
-    strategy:
-      fail-fast: false
-      matrix:
-        image: [product-service, supplier-service, warehouse-service, inventory-service, sales-order-service, reporting-service, frontend]
     steps:
       - uses: actions/checkout@v4
-      - name: Build image
+      - name: Build all images
         env:
-          COMPONENT: ${{ matrix.image }}
           SHA: ${{ github.sha }}
         run: |
-          if [ "$COMPONENT" = frontend ]; then
-            docker build -f docker/Dockerfile.frontend -t "local/ws-$COMPONENT:$SHA" .
-          else
-            docker build -f docker/Dockerfile.service --build-arg "SERVICE=$COMPONENT" -t "local/ws-$COMPONENT:$SHA" .
-          fi
-      - name: Scan image
+          set -euo pipefail
+          for component in product-service supplier-service warehouse-service inventory-service sales-order-service reporting-service; do
+            docker build -f docker/Dockerfile.service --build-arg "SERVICE=$component" -t "local/ws-$component:$SHA" .
+          done
+          docker build -f docker/Dockerfile.frontend -t "local/ws-frontend:$SHA" .
+      - name: Scan frontend and install Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: local/ws-${{ matrix.image }}:${{ github.sha }}
+          image-ref: local/ws-frontend:${{ github.sha }}
           format: table
-          output: trivy-${{ matrix.image }}.txt
+          output: trivy-frontend.txt
           severity: HIGH,CRITICAL
           exit-code: '0'
-      - uses: actions/upload-artifact@v4
+      - name: Scan services
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          for component in product-service supplier-service warehouse-service inventory-service sales-order-service reporting-service; do
+            trivy image --severity HIGH,CRITICAL --exit-code 0 --format table --output "trivy-$component.txt" "local/ws-$component:$SHA"
+          done
+      - name: Upload security reports
         if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: trivy-${{ matrix.image }}
-          path: trivy-${{ matrix.image }}.txt
+          name: trivy-reports
+          path: trivy-*.txt
           if-no-files-found: warn
-      - name: Publish immutable image
+      - name: Publish the scanned images
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COMPONENT: ${{ matrix.image }}
           SHA: ${{ github.sha }}
           OWNER: ${{ github.repository_owner }}
         run: |
+          set -euo pipefail
           echo "$GH_TOKEN" | docker login ghcr.io -u "$OWNER" --password-stdin
-          docker tag "local/ws-$COMPONENT:$SHA" "ghcr.io/${OWNER,,}/ws-$COMPONENT:$SHA"
-          docker push "ghcr.io/${OWNER,,}/ws-$COMPONENT:$SHA"
+          for component in product-service supplier-service warehouse-service inventory-service sales-order-service reporting-service frontend; do
+            docker tag "local/ws-$component:$SHA" "ghcr.io/${OWNER,,}/ws-$component:$SHA"
+            docker push "ghcr.io/${OWNER,,}/ws-$component:$SHA"
+          done

@@ -3,15 +3,15 @@
 Gateway prefix `/api`; all services also expose `/actuator/health`, `/actuator/prometheus`, `/actuator/info`.
 Every response includes `X-Correlation-Id`; requests may supply it. Errors return `{"timestamp","status","error","message","correlationId"}`.
 
-## Product service (`/api/products`)
+## Product service (routes below are relative to `/api`)
 - `GET /categories`, `POST /categories` `{code,name}` → 201 category
 - `GET /products`, `GET /products/{id}`, `POST /products` `{sku,name,categoryId,unit,unitPrice,active}` → 201 product
 - `GET /health/ping`
 
-## Supplier service (`/api/suppliers`)
+## Supplier service (routes below are relative to `/api`)
 - `GET /suppliers`, `GET /suppliers/{id}`, `POST /suppliers` `{code,name,contactName,email,phone,active}` → 201
 
-## Warehouse service (`/api/warehouses`)
+## Warehouse service (routes below are relative to `/api`)
 - `GET /warehouses`, `POST /warehouses` `{code,name,address}` → 201
 - `GET /locations`, `GET /locations/{id}`, `POST /locations` `{warehouseId,code,name,capacityUnits}` → 201
 - `GET /locations/{id}/capacity` → `{id,code,capacityUnits}` (internal REST for inventory capacity check)

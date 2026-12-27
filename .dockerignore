@@ -6,3 +6,5 @@ frontend/dist
 .env
 .runner
 docs/evidence
+
+.deploy

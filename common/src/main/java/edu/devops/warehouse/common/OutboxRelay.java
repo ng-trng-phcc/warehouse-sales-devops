@@ -60,7 +60,13 @@ public class OutboxRelay {
             try {
                 Object event = mapper.readValue(row.get("payload").toString(), Map.class);
                 rabbit.convertAndSend(CommonMessagingConfig.EVENTS_EXCHANGE,
-                        row.get("routing_key").toString(), event);
+                        row.get("routing_key").toString(), event, message -> {
+                            Object correlationId = row.get("correlation_id");
+                            if (correlationId != null) {
+                                message.getMessageProperties().setHeader(CorrelationFilter.MDC_KEY, correlationId.toString());
+                            }
+                            return message;
+                        });
                 jdbc.update("UPDATE outbox_events SET published_at = now(), attempts = attempts + 1 WHERE id = ?::uuid", id);
             } catch (Exception ex) {
                 int attempts = ((Number) row.get("attempts")).intValue() + 1;

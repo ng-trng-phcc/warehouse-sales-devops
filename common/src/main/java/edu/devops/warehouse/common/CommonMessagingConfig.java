@@ -80,7 +80,7 @@ public class CommonMessagingConfig {
     public SmartInitializingSingleton correlationPublisher(RabbitTemplate rabbitTemplate) {
         return () -> rabbitTemplate.setBeforePublishPostProcessors(message -> {
             String correlationId = MDC.get(CorrelationFilter.MDC_KEY);
-            if (correlationId != null) {
+            if (correlationId != null && message.getMessageProperties().getHeaders().get(CorrelationFilter.MDC_KEY) == null) {
                 message.getMessageProperties().setHeader(CorrelationFilter.MDC_KEY, correlationId);
             }
             return message;

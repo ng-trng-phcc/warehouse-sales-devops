@@ -26,19 +26,20 @@ compose() {
   IMAGE_TAG="$tag" docker compose --project-directory "$directory" "${files[@]}" "$@"
 }
 components=(product-service supplier-service warehouse-service inventory-service sales-order-service reporting-service nginx)
+workloads=("${components[@]}" grafana)
 rollback() {
   if [[ -n "$previous" && -f "$previous/.image-tag" ]]; then
     local previous_tag
     previous_tag=$(cat "$previous/.image-tag")
     echo "Restoring $previous_tag" >&2
-    compose "$previous_tag" "$previous" up -d --no-deps --no-build --wait --wait-timeout 240 "${components[@]}" || echo 'Rollback failed; manual intervention required' >&2
+    compose "$previous_tag" "$previous" up -d --no-deps --no-build --wait --wait-timeout 240 "${workloads[@]}" || echo 'Rollback failed; manual intervention required' >&2
   else
     echo 'No previous deployment recorded; manual recovery required' >&2
   fi
 }
 compose "$IMAGE_TAG" "$release" pull "${components[@]}"
 trap 'rollback' ERR
-compose "$IMAGE_TAG" "$release" up -d --no-deps --no-build --wait --wait-timeout 240 "${components[@]}"
+compose "$IMAGE_TAG" "$release" up -d --no-deps --no-build --wait --wait-timeout 240 "${workloads[@]}"
 python3 "$release/scripts/smoke.py"
 printf '%s\n' "$IMAGE_TAG" > "$release/.image-tag"
 ln -sfn "$previous" "$WS_DEPLOY_ROOT/previous.next"

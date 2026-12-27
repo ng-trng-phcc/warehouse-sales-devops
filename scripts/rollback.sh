@@ -6,7 +6,7 @@ flock -n 9 || exit 1
 current=$(readlink -f "$WS_DEPLOY_ROOT/current")
 target=$(readlink -f "$WS_DEPLOY_ROOT/previous")
 [[ -f "$current/.image-tag" && -f "$target/.image-tag" ]] || { echo 'No previous release available' >&2; exit 1; }
-components=(product-service supplier-service warehouse-service inventory-service sales-order-service reporting-service nginx)
+components=(product-service supplier-service warehouse-service inventory-service sales-order-service reporting-service nginx grafana)
 apply() {
   local dir=$1 tag
   tag=$(cat "$dir/.image-tag")
