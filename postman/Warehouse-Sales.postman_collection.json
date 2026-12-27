@@ -1,0 +1,191 @@
+{
+  "info": {
+    "name": "Warehouse & Sales Demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Demo assumes seeded supplier, product and location IDs of 1 and available capacity."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:18080/api"
+    },
+    {
+      "key": "receiptId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Products",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Correlation-Id",
+            "value": "postman-{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/products/products"
+      }
+    },
+    {
+      "name": "Suppliers",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Correlation-Id",
+            "value": "postman-{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/suppliers/suppliers"
+      }
+    },
+    {
+      "name": "Locations",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Correlation-Id",
+            "value": "postman-{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/warehouses/locations"
+      }
+    },
+    {
+      "name": "Balances",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Correlation-Id",
+            "value": "postman-{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/inventory/balances"
+      }
+    },
+    {
+      "name": "Create receipt",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Correlation-Id",
+            "value": "postman-{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/inventory/receipts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"receiptNumber\": \"GR-{{$guid}}\",\n  \"supplierId\": 1,\n  \"locationId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 10,\n      \"unitCost\": 900\n    }\n  ],\n  \"idempotencyKey\": \"receipt-{{$guid}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Created', () => pm.response.to.have.status(201)); pm.collectionVariables.set('receiptId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm receipt",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Correlation-Id",
+            "value": "postman-{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/inventory/receipts/{{receiptId}}/confirm"
+      }
+    },
+    {
+      "name": "Create order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Correlation-Id",
+            "value": "postman-{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderNumber\": \"SO-{{$guid}}\",\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"locationId\": 1,\n      \"quantity\": 3\n    }\n  ],\n  \"idempotencyKey\": \"order-{{$guid}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Created', () => pm.response.to.have.status(201)); pm.collectionVariables.set('orderId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Correlation-Id",
+            "value": "postman-{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/orders/{{orderId}}/confirm"
+      }
+    },
+    {
+      "name": "Report sales",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Correlation-Id",
+            "value": "postman-{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/reports/sales"
+      }
+    },
+    {
+      "name": "Report reconciliation",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Correlation-Id",
+            "value": "postman-{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/reports/reconciliation"
+      }
+    }
+  ]
+}
