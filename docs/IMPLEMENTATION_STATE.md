@@ -38,9 +38,7 @@ Current phase: **Phase 2 complete → Phase 3 in progress**
 - Main SHA `45a02c4c02367813e7b836f8987035e30a324872` was published and automatically deployed; see `docs/evidence/recovery-verification.md`. The original reporting DLQ event was replayed and the queue subsequently reported zero. Manual rollback from an intentionally unhealthy inventory configuration succeeded, followed by a passing business smoke.
 - The automatic rollback trap remains to be tested with controlled fault PR #3, then the fault must be reverted and the final main release deployed. Trivy reported HIGH/CRITICAL findings; scans are report-only and these findings remain open.
 
-## Controlled rollback demonstration in progress
-- Fault PR #3 was deliberately merged as main SHA `bd3ac016fb7d465182154902861b97a9a6822548` to make only the inventory health check fail. Main CI run `52112204217` is in progress. Do not treat this main revision as healthy.
-- Revert PR #4 restores the original health check and is awaiting its CI. Do not merge it until the fault deployment has actually attempted and the automatic rollback result is captured; then merge promptly and verify the restored main deployment.
-- The previous verified deployment is SHA `45a02c4c02367813e7b836f8987035e30a324872`. The deploy script should automatically restore it on failure. If it does not, restore it from the `.deploy/current` release and verify health and smoke immediately.
-- Correlation-ID header propagation fix and its passing focused unit tests are committed locally on `recovery/documentation`; they have not yet been deployed or validated end to end.
-- A real Newman run exposed invalid collection URLs and a missing Nginx `/api/locations` route used by the UI. Corrections and an Nginx syntax check are committed locally on `recovery/documentation`; the corrected collection must be rerun after deploying that gateway fix.
+## Controlled rollback demonstration completed
+- Fault PR #3 deliberately made inventory unhealthy. [Deployment run 52112520013](https://github.com/ng-trng-phcc/warehouse-sales-devops/actions/runs/52112520013) failed as intended and automatically restored SHA `45a02c4c02367813e7b836f8987035e30a324872`; all services returned healthy. A separate post-rollback business smoke passed with DLQ 0 and reconciliation consistent.
+- Revert PR #4 was merged as main SHA `02f59375a84ac48477540ef475685db643d6cdf6`; its main CI/deployment run is in progress.
+- Correlation-ID propagation and gateway `/api/locations` fixes are committed locally on `recovery/documentation`; focused tests passed, but deployment and end-to-end verification are outstanding. The corrected Postman collection must be rerun after deployment.
