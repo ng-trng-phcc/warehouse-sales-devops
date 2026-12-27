@@ -49,3 +49,20 @@ Current phase: **Phase 2 complete → Phase 3 in progress**
 - PR #5 contains the locally verified location route and correlation-header fix, operations guide, Postman collection and corrected publication gate. A disposable gateway served `/api/products`, `/api/suppliers` and `/api/locations`; Newman executed 10 requests and 12 assertions with zero failures. Correlation propagation has passing unit tests but is not deployed or verified end to end. Verify PR CI, merge, then verify main image publication, automated deployment, Postman and cross-service correlation in the live stack.
 - Trivy reports HIGH and CRITICAL findings and does not gate on vulnerability severity. Review them before using the demo outside its local environment.
 - During final review, percentile latency panels were found empty because request histograms were not enabled. The branch replaces them with measured mean latency and updates deployment/rollback to apply Grafana provisioning from the release snapshot. A live query and Grafana reload succeeded; the updated deployment path needs real verification.
+
+## Final delivery checkpoint (2026-12-27)
+- **Current phase**: **Phase 4 complete — delivered on `origin/main` SHA `6771f5c0e73cbdadce41498d5a9104ac6be5ce89` (code/deployment)**; this checkpoint commits verified evidence screenshots, outage-resolution transcript, Trivy security summary, and updated documentation/runbook.
+- **CI/CD**: PR #5 merged as `6771f5c0e73cbdadce41498d5a9104ac6be5ce89`. Main CI run [52115612412](https://github.com/ng-trng-phcc/warehouse-sales-devops/actions/runs/52115612412) passed (17/17 Gradle tests, Checkstyle, 7 image builds, 7 Trivy scans, reports uploaded, 7 GHCR images pushed). Main Deploy run [52116178417](https://github.com/ng-trng-phcc/warehouse-sales-devops/actions/runs/52116178417) passed on online self-hosted runner `warehouse-sales-deploy`, updating services + Nginx + Grafana and passing smoke `smoke-a54be09cead5`.
+- **Live runtime checks**: Newman ran against `http://127.0.0.1:18080/api` (10 requests, 12 assertions, 0 failures). Reporting `processedEvents: 38`, `dlqPending: 0`, `reconciliation.consistent: true` (matching inventory outbox `26` + sales outbox `12`). Prometheus 7/7 targets `up`, `/api/products` counter delta `+10.0` after 10 requests.
+- **Durable evidence captured**:
+  - `docs/evidence/ui-warehouses.png`
+  - `docs/evidence/ui-reports.png`
+  - `docs/evidence/grafana-overview.png`
+  - `docs/evidence/grafana-inventory.png`
+  - `docs/evidence/kibana-correlation.png` (9 correlated documents across `inventory-service`, `sales-order-service`, `reporting-service` for `smoke-a54be09cead5`)
+  - `docs/evidence/alert-outage.txt` (full cycle: 200 → stop → 502 → Prometheus firing & Alertmanager active → start → healthy → 200 → resolved `[]`)
+  - `docs/evidence/security-summary.md` (Trivy HIGH/CRITICAL findings summary from run `52115612412`; report-only mode)
+- **Open caveats (explicitly documented, non-blocking for academic scope)**:
+  - Trivy runs with `exit-code: 0`; HIGH/CRITICAL vulnerabilities in base images and transitive JAR dependencies remain open for triage.
+  - Rootless Docker host lacks delegated cgroup enforcement; Compose resource limits are declared but not kernel-enforced.
+  - `.deploy/rollback-demo` and `.deploy/updated-rollback-demo` remain local gitignored scratch directories from rollback exercises.
