@@ -6,7 +6,6 @@ import org.junit.jupiter.api.*;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -45,9 +44,27 @@ class ReportingIntegrationTest {
                 Map.of("productId", 1, "locationId", 1, "warehouseId", 1, "supplierId", 1, "quantity", 5));
         service.onEvent(e);
         service.onEvent(e);
-        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM processed_events", Integer.class));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM processed_events WHERE event_id = ?::uuid", Integer.class, eventId.toString()));
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM inventory_movements", Integer.class));
         assertEquals(5, jdbc.queryForObject("SELECT net_change FROM stock_summaries WHERE product_id=1 AND location_id=1", Integer.class));
         assertTrue((Boolean) service.reconcile().get("consistent"));
     }
+    @Test
+    void confirmedOrderIsRecordedWithTimestampAndDuplicateIsIgnored() {
+        UUID orderId = UUID.randomUUID();
+        UUID eventId = UUID.randomUUID();
+        EventEnvelope event = new EventEnvelope(eventId, "sales.order.confirmed.v1",
+                "2026-12-27T11:55:57Z", "corr-order-test",
+                Map.of("orderId", orderId.toString(), "orderNumber", "ORDER-TEST",
+                        "totalAmount", 30, "lineCount", 1));
+        service.onEvent(event);
+        service.onEvent(event);
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT count(*) FROM sales_order_summaries WHERE order_id = ?::uuid",
+                Integer.class, orderId.toString()));
+        assertEquals(java.time.Instant.parse("2026-12-27T11:55:57Z"), jdbc.queryForObject(
+                "SELECT confirmed_at FROM sales_order_summaries WHERE order_id = ?::uuid",
+                java.sql.Timestamp.class, orderId.toString()).toInstant());
+    }
+
 }

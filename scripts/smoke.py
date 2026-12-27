@@ -28,6 +28,9 @@ def main():
     with urllib.request.urlopen(BASE + '/', timeout=10) as r:
         assert 'Warehouse &amp; Sales' in r.read().decode()
 
+    dlq_before = call('GET', '/reports/consumer/status')['dlqPending']
+    assert dlq_before >= 0, 'Cannot inspect reporting dead-letter queue'
+
     receipt = call('POST', '/inventory/receipts', {
         'receiptNumber': 'GR-SMOKE-' + uuid.uuid4().hex[:6].upper(),
         'supplierId': 1, 'locationId': 1,
@@ -51,13 +54,16 @@ def main():
 
     for _ in range(30):
         recon = call('GET', '/reports/reconciliation')
-        if recon['consistent']:
+        sales = call('GET', '/reports/sales')
+        if recon['consistent'] and any(str(s['order_id']) == str(order['id']) for s in sales):
             break
         time.sleep(1)
     assert recon['consistent'], f'Reporting inconsistent: {recon}'
+    assert any(str(s['order_id']) == str(order['id']) for s in sales), 'Confirmed order missing from sales report'
     outbox = call('GET', '/inventory/outbox/status')
     sales_outbox = call('GET', '/orders/outbox/status')
     consumer = call('GET', '/reports/consumer/status')
+    assert consumer['dlqPending'] == dlq_before, f'Reporting DLQ grew: {dlq_before} -> {consumer}'
     movements = call('GET', '/reports/movements')
     assert any(m['correlation_id'] == CORR for m in movements), 'Correlated movement not found in reporting'
     print(json.dumps({

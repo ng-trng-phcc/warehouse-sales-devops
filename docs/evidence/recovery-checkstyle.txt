@@ -1,0 +1,67 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :inventory-service:processResources UP-TO-DATE
+> Task :product-service:processResources UP-TO-DATE
+> Task :reporting-service:processResources UP-TO-DATE
+> Task :sales-order-service:processResources UP-TO-DATE
+> Task :supplier-service:processResources UP-TO-DATE
+> Task :warehouse-service:processResources UP-TO-DATE
+> Task :inventory-service:processTestResources NO-SOURCE
+> Task :product-service:processTestResources NO-SOURCE
+> Task :reporting-service:processTestResources NO-SOURCE
+> Task :sales-order-service:processTestResources NO-SOURCE
+> Task :supplier-service:processTestResources NO-SOURCE
+> Task :warehouse-service:processTestResources NO-SOURCE
+> Task :common:compileJava
+> Task :common:processResources UP-TO-DATE
+> Task :common:classes
+> Task :inventory-service:compileJava UP-TO-DATE
+> Task :inventory-service:classes UP-TO-DATE
+> Task :common:checkstyleMain
+> Task :product-service:compileJava UP-TO-DATE
+> Task :product-service:classes UP-TO-DATE
+> Task :inventory-service:checkstyleMain
+> Task :product-service:checkstyleMain
+> Task :reporting-service:compileJava
+> Task :reporting-service:classes
+
+> Task :sales-order-service:compileJava
+Note: [project]/sales-order-service/src/main/java/edu/devops/warehouse/salesorderservice/SalesOrderService.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :sales-order-service:classes
+> Task :reporting-service:checkstyleMain
+> Task :supplier-service:compileJava UP-TO-DATE
+> Task :supplier-service:classes UP-TO-DATE
+> Task :sales-order-service:checkstyleMain
+> Task :warehouse-service:compileJava UP-TO-DATE
+> Task :warehouse-service:classes UP-TO-DATE
+> Task :supplier-service:checkstyleMain
+> Task :warehouse-service:checkstyleMain
+> Task :common:compileTestJava UP-TO-DATE
+> Task :common:processTestResources NO-SOURCE
+> Task :common:testClasses UP-TO-DATE
+> Task :common:checkstyleTest
+> Task :product-service:compileTestJava UP-TO-DATE
+> Task :product-service:testClasses UP-TO-DATE
+> Task :product-service:checkstyleTest
+> Task :reporting-service:compileTestJava
+> Task :reporting-service:testClasses
+> Task :inventory-service:compileTestJava
+> Task :inventory-service:testClasses
+> Task :reporting-service:checkstyleTest
+> Task :inventory-service:checkstyleTest
+> Task :supplier-service:compileTestJava UP-TO-DATE
+> Task :supplier-service:testClasses UP-TO-DATE
+> Task :supplier-service:checkstyleTest
+> Task :warehouse-service:compileTestJava UP-TO-DATE
+> Task :warehouse-service:testClasses UP-TO-DATE
+> Task :warehouse-service:checkstyleTest
+> Task :sales-order-service:compileTestJava
+> Task :sales-order-service:testClasses
+> Task :sales-order-service:checkstyleTest
+
+[Incubating] Problems report is available at: file://[project]/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 16s
+35 actionable tasks: 20 executed, 15 up-to-date

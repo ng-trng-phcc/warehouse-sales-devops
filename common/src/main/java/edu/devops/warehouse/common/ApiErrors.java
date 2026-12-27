@@ -10,7 +10,6 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 
 import java.time.Instant;
-import java.util.Map;
 import java.util.NoSuchElementException;
 
 @RestControllerAdvice
