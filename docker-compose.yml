@@ -172,7 +172,7 @@ services:
       APP_RABBITMQ_MANAGEMENT_URL: http://rabbitmq:15672
 
   nginx:
-    image: nginx:1.29-alpine
+    image: ghcr.io/ng-trng-phcc/ws-frontend:${IMAGE_TAG:-latest}
     restart: unless-stopped
     build:
       context: .

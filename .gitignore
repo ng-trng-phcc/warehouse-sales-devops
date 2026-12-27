@@ -6,3 +6,5 @@ frontend/dist/
 *.log
 .runner/
 docs/evidence/*.tmp
+
+.deploy/

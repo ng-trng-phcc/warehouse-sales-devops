@@ -5,7 +5,6 @@ import edu.devops.warehouse.common.ExternalCalls;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,10 +31,11 @@ public class ReportingService {
     @Transactional
     public void onEvent(EventEnvelope event) {
         String id = event.eventId().toString();
-        try {
-            jdbc.update("INSERT INTO processed_events (event_id, event_type, correlation_id) VALUES (?::uuid, ?, ?)",
-                    id, event.eventType(), event.correlationId());
-        } catch (DuplicateKeyException dup) {
+        int inserted = jdbc.update("""
+                INSERT INTO processed_events (event_id, event_type, correlation_id)
+                VALUES (?::uuid, ?, ?) ON CONFLICT (event_id) DO NOTHING
+                """, id, event.eventType(), event.correlationId());
+        if (inserted == 0) {
             log.info("Duplicate event {} ignored (idempotent consumer)", id);
             return;
         }
@@ -66,7 +66,7 @@ public class ReportingService {
                     VALUES (?::uuid, ?, ?, ?, ?, ?)
                     """, str(p.get("orderId")), str(p.get("orderNumber")),
                     new BigDecimal(str(p.getOrDefault("totalAmount", "0"))),
-                    num(p.getOrDefault("lineCount", 0)), occurred, event.correlationId());
+                    num(p.getOrDefault("lineCount", 0)), java.sql.Timestamp.from(occurred), event.correlationId());
             default -> log.warn("Unknown event type {} (id {})", event.eventType(), id);
         }
         log.info("Processed event {} ({})", id, event.eventType());
